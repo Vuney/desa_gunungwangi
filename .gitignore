@@ -8,13 +8,16 @@ node_modules/
 *.pem
 *.key
 
-# Private citizen / PII database dumps (keep local only, never push to public GitHub)
-gunungwangi.siak_gunungwangi.0000000010000.sql
-gunungwangi.bank_sampah_nasabah.0000000010000.sql
-gunungwangi.nib_gunungwangi_2024.0000000010000.sql
-gunungwangi.pengaduan.0000000010000.sql
-gunungwangi.permohonan_surat.0000000010000.sql
-*_real*.sql
+# Database dumps & raw citizen data (block ALL dumps except empty table schemas & dummy seed)
+*.sql
+!*-schema.sql
+!*-schema-create.sql
+!seed_dummy.sql
+*.sqlite
+*.sqlite3
+*.db
+*.csv
+*.xlsx
 
 # Logs
 *.log
