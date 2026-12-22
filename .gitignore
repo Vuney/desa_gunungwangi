@@ -1,8 +1,20 @@
 # Dependencies
 node_modules/
 
-# Environment variables
+# Environment variables & secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private citizen / PII database dumps (keep local only, never push to public GitHub)
+gunungwangi.siak_gunungwangi.0000000010000.sql
+gunungwangi.bank_sampah_nasabah.0000000010000.sql
+gunungwangi.nib_gunungwangi_2024.0000000010000.sql
+gunungwangi.pengaduan.0000000010000.sql
+gunungwangi.permohonan_surat.0000000010000.sql
+*_real*.sql
 
 # Logs
 *.log
