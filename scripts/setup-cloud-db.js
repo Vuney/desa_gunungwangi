@@ -13,6 +13,8 @@ require('dotenv').config();
 const { ensurePortalSchema } = require('./portal-schema');
 
 const ROOT = path.join(__dirname, '..');
+const SCHEMA_DIR = path.join(ROOT, 'database', 'schema');
+const PRIVATE_DATA_DIR = path.join(ROOT, 'database', 'private');
 
 function getConnectionConfig() {
   const connectionUrl = process.env.MYSQL_URL || process.env.DATABASE_URL;
@@ -89,7 +91,8 @@ async function importDumpFiles() {
   const conn = await mysql.createConnection(getConnectionConfig());
   try {
     await conn.query('SET NAMES utf8mb4');
-    const files = fs.readdirSync(ROOT);
+    const schemaDir = fs.existsSync(SCHEMA_DIR) ? SCHEMA_DIR : ROOT;
+    const files = fs.readdirSync(schemaDir);
     const schemaFiles = files.filter(f => /^gunungwangi\..+-schema\.sql$/.test(f)).sort();
     const importedTables = [];
 
@@ -100,18 +103,23 @@ async function importDumpFiles() {
 
       if (existing.length === 0) {
         console.log(`📦 Membuat tabel ${tableName} dari ${schemaFile}...`);
-        const rawSchema = fs.readFileSync(path.join(ROOT, schemaFile), 'utf8');
+        const rawSchema = fs.readFileSync(path.join(schemaDir, schemaFile), 'utf8');
         await conn.query(sanitizeDumpSql(rawSchema, tableName, true));
       } else {
         console.log(`⏭️  Tabel ${tableName} sudah ada, melewati pembuatan skema.`);
       }
 
       const dataFile = `gunungwangi.${tableName}.0000000010000.sql`;
-      if (files.includes(dataFile)) {
+      const dataPath = [
+        path.join(PRIVATE_DATA_DIR, dataFile),
+        path.join(ROOT, dataFile)
+      ].find(p => fs.existsSync(p));
+
+      if (dataPath) {
         const [countRows] = await conn.query('SELECT COUNT(*) AS total FROM ??', [tableName]);
         if (countRows[0].total === 0) {
-          console.log(`📥 Mengimpor data ${tableName} dari ${dataFile}...`);
-          const rawData = fs.readFileSync(path.join(ROOT, dataFile), 'utf8');
+          console.log(`📥 Mengimpor data ${tableName} dari ${path.relative(ROOT, dataPath)}...`);
+          const rawData = fs.readFileSync(dataPath, 'utf8');
           await conn.query(sanitizeDumpSql(rawData, tableName, false));
         } else {
           console.log(`⏭️  Tabel ${tableName} sudah berisi ${countRows[0].total} baris, melewati import data.`);

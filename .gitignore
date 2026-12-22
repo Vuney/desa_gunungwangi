@@ -10,9 +10,9 @@ node_modules/
 
 # Database dumps & raw citizen data (block ALL dumps except empty table schemas & dummy seed)
 *.sql
-!*-schema.sql
-!*-schema-create.sql
-!seed_dummy.sql
+!database/schema/*.sql
+!database/seed_dummy.sql
+database/private/
 *.sqlite
 *.sqlite3
 *.db
