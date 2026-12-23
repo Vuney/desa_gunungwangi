@@ -975,7 +975,13 @@ router.get('/bansos/stats', async (req, res) => {
 });
 
 // GET - Cek Penerima Bansos by NIK
-router.get('/bansos/cek', async (req, res) => {
+const cekBansosLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  message: { status: 'error', message: 'Terlalu banyak permintaan. Coba lagi beberapa menit lagi.' }
+});
+
+router.get('/bansos/cek', cekBansosLimiter, async (req, res) => {
   const { nik } = req.query;
   if (!nik || nik.length < 10) {
     return res.status(400).json({ status: 'error', message: 'NIK harus minimal 10 digit.' });
