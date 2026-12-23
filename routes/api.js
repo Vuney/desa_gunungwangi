@@ -73,6 +73,8 @@ router.get('/surat', async (req, res) => {
 router.post('/surat', async (req, res) => {
   const { jenis, pemohon, nik, keperluan } = req.body;
   if (!jenis || !pemohon || !nik) return res.status(400).json({ status: 'error', message: 'Data tidak lengkap' });
+  if (!/^\d{16}$/.test(String(nik))) return res.status(400).json({ status: 'error', message: 'NIK harus 16 digit angka.' });
+  if (String(pemohon).length > 100 || String(keperluan || '').length > 500) return res.status(400).json({ status: 'error', message: 'Isian terlalu panjang.' });
   try {
     const dateStr = new Date().toISOString().split('T')[0];
     const numericId = await isNumericIdColumn('permohonan_surat');
